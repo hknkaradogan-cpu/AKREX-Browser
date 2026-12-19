@@ -76,7 +76,7 @@ class MainActivity : Activity() {
             setHintTextColor(Color.GRAY)
             setTextColor(Color.WHITE)
             textSize = 15f
-            singleLine = true
+            setSingleLine(true)
             setBackgroundColor(Color.TRANSPARENT)
             imeOptions = EditorInfo.IME_ACTION_GO
             setSelectAllOnFocus(false)
