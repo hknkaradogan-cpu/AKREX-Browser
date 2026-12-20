@@ -194,23 +194,69 @@ class MainActivity : Activity() {
 
     private fun showHome() {
         address.setText("")
-        status.text = "●  AKREX ana ekranı  •  Reklam filtresi etkin"
+        status.text = "●  AKREX ana ekranı hazır"
         val html = """
 <!doctype html><html lang="tr"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 8%,#292113 0,#101012 42%,#080809 100%);color:#f5f0e5;font-family:Arial,sans-serif;min-height:100vh}
-.wrap{padding:28px 20px 34px;max-width:620px;margin:auto}.brand{text-align:center;margin:18px 0 28px}.sigil{font-size:52px;color:#e5bb62;text-shadow:0 0 24px #b8862d}.name{font-size:34px;letter-spacing:5px;font-weight:900;color:#e5bb62}.sub{font-size:11px;letter-spacing:5px;color:#c6b68e;margin-top:4px}
-.tag{font-size:11px;letter-spacing:2px;color:#a88a4a;text-align:center;margin:20px 0 12px}.search{display:flex;background:#1c1b19;border:1px solid #a8843e;border-radius:18px;padding:6px;box-shadow:0 0 22px #8e672422}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;padding:14px;font-size:16px}.search button{background:linear-gradient(135deg,#f1d58d,#a8792c);border:0;border-radius:13px;color:#17120a;font-weight:bold;padding:0 18px;font-size:15px}
-.section{margin-top:34px;color:#d9bd7b;font-size:13px;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.tile{display:block;text-decoration:none;color:#eee5d1;background:linear-gradient(145deg,#201e1a,#121214);border:1px solid #594523;border-radius:15px;padding:18px 14px;min-height:88px}.tile b{display:block;color:#e4bd6a;font-size:15px;margin-bottom:7px}.tile span{font-size:11px;color:#a9a29a}.line{height:1px;background:linear-gradient(90deg,transparent,#8f6c32,transparent);margin:30px 0 16px}.foot{text-align:center;color:#786b50;font-size:10px;letter-spacing:3px;margin-top:30px}
-</style></head><body><div class="wrap"><div class="brand"><div class="sigil">♏</div><div class="name">AKREX</div><div class="sub">PRIVATE BROWSER</div></div>
-<div class="tag">GÜVENLİ • HIZLI • ÖZGÜR</div>
-<form class="search" action="https://www.google.com/search" method="get"><input name="q" placeholder="Web'de ara veya adres yaz..." autocomplete="off"><button type="submit">ARA ↗</button></form>
-<div class="section">HIZLI ERİŞİM</div><div class="grid">
-<a class="tile" href="https://www.google.com"><b>Google</b><span>Web araması</span></a>
-<a class="tile" href="https://www.youtube.com"><b>YouTube</b><span>Video ve içerikler</span></a>
-<a class="tile" href="https://www.wikipedia.org"><b>Wikipedia</b><span>Bilgi ve keşif</span></a>
-<a class="tile" href="https://www.gmail.com"><b>Gmail</b><span>E-posta kutusu</span></a>
-</div><div class="line"></div><div class="foot">SCORVEX STUDIO · AKREX</div></div></body></html>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050506;color:#f6f0e5;font-family:Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% 55%,#30200b 0,#100d08 36%,#050506 75%);overflow-x:hidden}
+.wrap{max-width:680px;margin:auto;padding:22px 18px 28px;min-height:100vh;display:flex;flex-direction:column}
+.brand{text-align:center;margin:10px 0 18px}
+.scorpion{width:148px;height:148px;margin:0 auto 8px;border:2px solid #dca52d;border-radius:32px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#392608,#090909 70%);box-shadow:0 0 18px #ffb52c66,inset 0 0 22px #c27b1a55}
+.scorpion svg{width:122px;height:122px;filter:drop-shadow(0 0 8px #f5a623)}
+.name{font-size:38px;line-height:1;font-weight:900;letter-spacing:5px;color:#f3d18a;text-shadow:0 2px 0 #8a4e0b,0 0 14px #d88b1e}
+.sub{font-size:15px;letter-spacing:8px;color:#d8a83d;margin-top:7px}
+.tag{font-size:12px;letter-spacing:2px;color:#d9b35f;text-align:center;margin:10px 0 13px}
+.search{display:flex;align-items:center;background:#20202a;border:1px solid #6c5a3b;border-radius:28px;padding:5px 8px;box-shadow:0 5px 18px #000}
+.google{font-size:27px;font-weight:bold;color:#4285f4;padding:0 8px}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:13px 4px;font-size:15px}.search button{background:transparent;border:0;color:#e6b843;font-size:22px;padding:5px 9px}
+.shortcuts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:23px 0 18px}
+.short{text-decoration:none;color:#f4eee2;text-align:center;font-size:11px}
+.circle{width:54px;height:54px;margin:0 auto 7px;border-radius:50%;background:linear-gradient(145deg,#24232b,#08080b);border:1px solid #49404a;display:flex;align-items:center;justify-content:center;font-size:25px;box-shadow:0 4px 12px #000}
+.yt{color:#ff3434}.ig{color:#ed53b7}.tt{color:#fff}.plus{color:#e9bb48;font-size:32px}
+.art{flex:1;min-height:190px;display:flex;align-items:center;justify-content:center;margin:3px 0 14px;position:relative}
+.art:before{content:"";position:absolute;inset:15% 4%;background:radial-gradient(ellipse,#b97817aa 0,#38200766 36%,transparent 72%);filter:blur(24px)}
+.art svg{position:relative;width:min(92%,340px);max-height:280px;filter:drop-shadow(0 0 13px #f4a51d)}
+.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}
+.panel{border:1px solid #594522;border-radius:16px;background:linear-gradient(145deg,#242129,#0d0c0d);padding:13px 3px;text-align:center;color:#f4e8ca;text-decoration:none;box-shadow:0 4px 12px #000}
+.panel b{display:block;font-size:25px;color:#eab83c;margin-bottom:7px}.panel span{font-size:11px}
+.foot{text-align:right;color:#d9a832;font-size:13px;font-weight:bold;letter-spacing:2px;margin:5px 4px 0}
+@media(max-height:720px){.wrap{padding-top:8px}.scorpion{width:104px;height:104px}.scorpion svg{width:88px;height:88px}.name{font-size:30px}.art{min-height:120px}.art svg{max-height:180px}.shortcuts{margin:14px 0}.panel{padding:8px 2px}}
+</style></head><body><div class="wrap">
+<div class="brand"><div class="scorpion"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#f4b52e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M91 121C57 137 41 116 50 91c8-23 36-29 54-12 14 13 13 34-2 45-13 10-31 5-34-8-3-11 7-20 17-17"/>
+<path d="M100 80C81 53 83 28 104 17c18-9 36 2 35 18-1 11-12 18-22 13-8-4-8-14-2-18"/>
+<path d="M93 119L67 147 45 151 56 132 76 119M111 117l27 28 23 2-12-19-20-14"/>
+<path d="M68 92L40 80 22 87 43 104 69 106M128 91l28-13 19 8-22 18-25 2"/>
+<path d="M81 105L54 112 35 130M119 105l27 7 19 18"/>
+<path d="M91 121l-9 29-17 14M109 121l9 29 17 14"/>
+<path d="M103 20l-8-10M117 18l7-11" stroke-width="5"/>
+<circle cx="88" cy="91" r="4" fill="#ffe5a0" stroke="none"/><circle cx="112" cy="91" r="4" fill="#ffe5a0" stroke="none"/>
+</svg></div><div class="name">AKREX</div><div class="sub">BROWSER</div></div>
+<div class="tag">GÜÇLÜ • HIZLI • GÜVENLİ</div>
+<form class="search" onsubmit="location.href='https://www.google.com/search?q='+encodeURIComponent(this.q.value);return false"><span class="google">G</span><input name="q" placeholder="Arama yap veya adres girin..." autocomplete="off"><button type="submit">⌕</button></form>
+<div class="shortcuts">
+<a class="short" href="https://www.youtube.com"><div class="circle yt">▶</div>YouTube</a>
+<a class="short" href="https://www.google.com"><div class="circle">G</div>Google</a>
+<a class="short" href="https://www.instagram.com"><div class="circle ig">◎</div>Instagram</a>
+<a class="short" href="https://www.tiktok.com"><div class="circle tt">♪</div>TikTok</a>
+<a class="short" href="https://www.google.com"><div class="circle plus">＋</div>Ekle</a>
+</div>
+<div class="art"><svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#e9a927" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M171 170c-50 25-88 0-76-39 10-31 48-43 73-19 19 18 15 47-7 57-19 9-39-5-33-23 4-12 18-16 27-8"/>
+<path d="M171 118c-34-37-33-77-2-91 25-11 49 4 43 27-4 15-22 21-32 10-7-8-2-20 7-22"/>
+<path d="M150 165l-42 48-38 4 20-32 37-24M191 164l42 48 38 4-20-32-37-24"/>
+<path d="M111 131l-48-20-31 12 34 31 47 2M224 131l48-20 31 12-34 31-47 2"/>
+<path d="M132 151l-43 13-30 32M204 151l43 13 30 32"/>
+<path d="M158 177l-17 48-28 23M184 177l17 48 28 23"/>
+<path d="M180 27l-12-18M204 26l12-18" stroke-width="6"/>
+<circle cx="149" cy="126" r="5" fill="#ffe6a0" stroke="none"/><circle cx="203" cy="126" r="5" fill="#ffe6a0" stroke="none"/>
+</svg></div>
+<div class="panels">
+<a class="panel" href="https://www.google.com"><b>↓</b><span>İndirilenler</span></a>
+<a class="panel" href="https://www.google.com"><b>◷</b><span>Geçmiş</span></a>
+<a class="panel" href="https://www.google.com"><b>★</b><span>Yer İmleri</span></a>
+<a class="panel" href="https://www.google.com"><b>⚙</b><span>Ayarlar</span></a>
+</div><div class="foot">♛ SCORVEX STUDIO</div></div></body></html>
         """.trimIndent()
         web.loadDataWithBaseURL("https://akrex.home/", html, "text/html", "UTF-8", null)
     }
