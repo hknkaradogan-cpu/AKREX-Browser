@@ -30,7 +30,7 @@ class MainActivity : Activity() {
         window.statusBarColor = black
         window.navigationBarColor = black
         buildUi()
-        openUrl("https://www.google.com")
+        showHome()
     }
 
     private fun buildUi() {
@@ -167,7 +167,7 @@ class MainActivity : Activity() {
         }
         nav.addView(button("‹") { if (web.canGoBack()) web.goBack() }, LinearLayout.LayoutParams(0, 46, 1f))
         nav.addView(button("›") { if (web.canGoForward()) web.goForward() }, LinearLayout.LayoutParams(0, 46, 1f))
-        nav.addView(button("⌂") { openUrl("https://www.google.com") }, LinearLayout.LayoutParams(0, 46, 1f))
+        nav.addView(button("⌂") { showHome() }, LinearLayout.LayoutParams(0, 46, 1f))
         nav.addView(button("↻") { web.reload() }, LinearLayout.LayoutParams(0, 46, 1f))
         nav.addView(button("↓") { showDownloads() }, LinearLayout.LayoutParams(0, 46, 1f))
         root.addView(nav)
@@ -190,6 +190,29 @@ class MainActivity : Activity() {
         setTextColor(gold)
         setPadding(12, 8, 12, 8)
         setOnClickListener { action() }
+    }
+
+    private fun showHome() {
+        address.setText("")
+        status.text = "●  AKREX ana ekranı  •  Reklam filtresi etkin"
+        val html = """
+<!doctype html><html lang="tr"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 8%,#292113 0,#101012 42%,#080809 100%);color:#f5f0e5;font-family:Arial,sans-serif;min-height:100vh}
+.wrap{padding:28px 20px 34px;max-width:620px;margin:auto}.brand{text-align:center;margin:18px 0 28px}.sigil{font-size:52px;color:#e5bb62;text-shadow:0 0 24px #b8862d}.name{font-size:34px;letter-spacing:5px;font-weight:900;color:#e5bb62}.sub{font-size:11px;letter-spacing:5px;color:#c6b68e;margin-top:4px}
+.tag{font-size:11px;letter-spacing:2px;color:#a88a4a;text-align:center;margin:20px 0 12px}.search{display:flex;background:#1c1b19;border:1px solid #a8843e;border-radius:18px;padding:6px;box-shadow:0 0 22px #8e672422}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;padding:14px;font-size:16px}.search button{background:linear-gradient(135deg,#f1d58d,#a8792c);border:0;border-radius:13px;color:#17120a;font-weight:bold;padding:0 18px;font-size:15px}
+.section{margin-top:34px;color:#d9bd7b;font-size:13px;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.tile{display:block;text-decoration:none;color:#eee5d1;background:linear-gradient(145deg,#201e1a,#121214);border:1px solid #594523;border-radius:15px;padding:18px 14px;min-height:88px}.tile b{display:block;color:#e4bd6a;font-size:15px;margin-bottom:7px}.tile span{font-size:11px;color:#a9a29a}.line{height:1px;background:linear-gradient(90deg,transparent,#8f6c32,transparent);margin:30px 0 16px}.foot{text-align:center;color:#786b50;font-size:10px;letter-spacing:3px;margin-top:30px}
+</style></head><body><div class="wrap"><div class="brand"><div class="sigil">♏</div><div class="name">AKREX</div><div class="sub">PRIVATE BROWSER</div></div>
+<div class="tag">GÜVENLİ • HIZLI • ÖZGÜR</div>
+<form class="search" action="https://www.google.com/search" method="get"><input name="q" placeholder="Web'de ara veya adres yaz..." autocomplete="off"><button type="submit">ARA ↗</button></form>
+<div class="section">HIZLI ERİŞİM</div><div class="grid">
+<a class="tile" href="https://www.google.com"><b>Google</b><span>Web araması</span></a>
+<a class="tile" href="https://www.youtube.com"><b>YouTube</b><span>Video ve içerikler</span></a>
+<a class="tile" href="https://www.wikipedia.org"><b>Wikipedia</b><span>Bilgi ve keşif</span></a>
+<a class="tile" href="https://www.gmail.com"><b>Gmail</b><span>E-posta kutusu</span></a>
+</div><div class="line"></div><div class="foot">SCORVEX STUDIO · AKREX</div></div></body></html>
+        """.trimIndent()
+        web.loadDataWithBaseURL("https://akrex.home/", html, "text/html", "UTF-8", null)
     }
 
     private fun openUrl(raw: String) {
