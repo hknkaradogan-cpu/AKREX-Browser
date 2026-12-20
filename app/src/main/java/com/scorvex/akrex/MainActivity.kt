@@ -64,6 +64,16 @@ class MainActivity : Activity() {
         brand.addView(mark)
         brand.addView(title)
         brand.addView(subtitle)
+        val more = TextView(this).apply {
+            text = "⋮"
+            textSize = 30f
+            gravity = Gravity.CENTER
+            setTextColor(gold)
+            setPadding(14, 0, 4, 0)
+            contentDescription = "Medya indirme menüsü"
+            setOnClickListener { showMediaMenu() }
+        }
+        brand.addView(more, LinearLayout.LayoutParams(48, 48))
         root.addView(brand, LinearLayout.LayoutParams(-1, 48))
 
         addressRow = LinearLayout(this).apply {
@@ -136,28 +146,7 @@ class MainActivity : Activity() {
             }
         }
         web.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
-            val path = Uri.parse(url).lastPathSegment?.lowercase() ?: ""
-            val isMedia = path.endsWith(".mp4") || path.endsWith(".mp3") ||
-                mimeType?.startsWith("video/") == true || mimeType?.startsWith("audio/") == true
-            if (url.startsWith("https://") && isMedia) {
-                val request = DownloadManager.Request(Uri.parse(url))
-                    .setTitle(path.ifBlank { "AKREX medya dosyası" })
-                    .setDescription("AKREX Browser indirmesi")
-                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                    .setAllowedOverMetered(true)
-                    .setAllowedOverRoaming(false)
-                if (!userAgent.isNullOrBlank()) request.addRequestHeader("User-Agent", userAgent)
-                try {
-                    val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
-                    request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, filename)
-                    (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-                    Toast.makeText(this, "İndirme başladı", Toast.LENGTH_SHORT).show()
-                } catch (_: Exception) {
-                    Toast.makeText(this, "Bu dosya indirilemedi", Toast.LENGTH_SHORT).show()
-                }
-            } else {
-                Toast.makeText(this, "Yalnızca doğrudan MP3/MP4 medya bağlantıları desteklenir", Toast.LENGTH_LONG).show()
-            }
+            queueMediaDownload(url, userAgent, contentDisposition, mimeType)
         }
 
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -191,6 +180,97 @@ class MainActivity : Activity() {
         setTextColor(gold)
         setPadding(12, 8, 12, 8)
         setOnClickListener { action() }
+    }
+
+    private fun showMediaMenu() {
+        val popup = PopupMenu(this, web)
+        popup.menu.add("Video indir")
+        popup.menu.add("MP3 indir")
+        popup.setOnMenuItemClickListener { item ->
+            val wantVideo = item.title == "Video indir"
+            val js = """
+                (function() {
+                  const out = [];
+                  const add = (u, kind, label) => {
+                    if (u && /^https?:\/\//i.test(u) && !out.some(x => x.url === u))
+                      out.push({url:u, kind:kind, label:label || u.split('/').pop() || kind});
+                  };
+                  document.querySelectorAll('video').forEach((v,i) => {
+                    add(v.currentSrc, 'video', 'Video ' + (i+1));
+                    v.querySelectorAll('source').forEach(s => add(s.src, 'video', s.type || 'Video ' + (i+1)));
+                  });
+                  document.querySelectorAll('audio').forEach((a,i) => {
+                    add(a.currentSrc, 'audio', 'Ses ' + (i+1));
+                    a.querySelectorAll('source').forEach(s => add(s.src, 'audio', s.type || 'Ses ' + (i+1)));
+                  });
+                  return JSON.stringify(out);
+                })();
+            """.trimIndent()
+            web.evaluateJavascript(js) { raw ->
+                try {
+                    val jsonText = if (raw == null || raw == "null") "[]" else org.json.JSONTokener(raw).nextValue().toString()
+                    val arr = org.json.JSONArray(jsonText)
+                    val choices = mutableListOf<Pair<String, String>>()
+                    for (i in 0 until arr.length()) {
+                        val obj = arr.getJSONObject(i)
+                        val kind = obj.optString("kind")
+                        if ((wantVideo && kind == "video") || (!wantVideo && kind == "audio")) {
+                            choices.add(obj.optString("label") to obj.optString("url"))
+                        }
+                    }
+                    if (choices.isEmpty()) {
+                        val message = if (wantVideo)
+                            "Bu sayfada doğrudan indirilebilir video bağlantısı bulunamadı."
+                        else
+                            "Bu sayfada doğrudan indirilebilir ses/MP3 bağlantısı bulunamadı."
+                        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                    } else {
+                        val labels = choices.map { it.first }.toTypedArray()
+                        AlertDialog.Builder(this)
+                            .setTitle(if (wantVideo) "Video seç" else "Ses / MP3 seç")
+                            .setItems(labels) { _, which ->
+                                queueMediaDownload(choices[which].second, web.settings.userAgentString, null,
+                                    if (wantVideo) "video/mp4" else "audio/mpeg")
+                            }
+                            .setNegativeButton("İptal", null)
+                            .show()
+                    }
+                } catch (_: Exception) {
+                    Toast.makeText(this, "Medya bağlantıları okunamadı", Toast.LENGTH_LONG).show()
+                }
+            }
+            true
+        }
+        popup.show()
+    }
+
+    private fun queueMediaDownload(url: String, userAgent: String?, contentDisposition: String?, mimeType: String?) {
+        val parsed = Uri.parse(url)
+        val path = parsed.lastPathSegment?.lowercase() ?: ""
+        val isMedia = path.contains(".mp4") || path.contains(".mp3") || path.contains(".m4a") ||
+            path.contains(".webm") || mimeType?.startsWith("video/") == true || mimeType?.startsWith("audio/") == true
+        if ((parsed.scheme == "https" || parsed.scheme == "http") && isMedia) {
+            try {
+                val request = DownloadManager.Request(parsed)
+                    .setTitle(URLUtil.guessFileName(url, contentDisposition, mimeType))
+                    .setDescription("AKREX Browser medya indirmesi")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setAllowedOverMetered(true)
+                    .setAllowedOverRoaming(false)
+                if (!userAgent.isNullOrBlank()) request.addRequestHeader("User-Agent", userAgent)
+                val cookie = CookieManager.getInstance().getCookie(url)
+                if (!cookie.isNullOrBlank()) request.addRequestHeader("Cookie", cookie)
+                web.url?.let { request.addRequestHeader("Referer", it) }
+                val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                request.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, filename)
+                (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                Toast.makeText(this, "İndirme başladı", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+                Toast.makeText(this, "Bu dosya indirilemedi", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            Toast.makeText(this, "Bu medya doğrudan indirilebilir bir MP3/MP4 bağlantısı değil.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun showHome() {
